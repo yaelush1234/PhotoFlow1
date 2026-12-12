@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PhotoFlow</string>
+    <string name="tab_gallery">גלריה</string>
+    <string name="tab_create">יצירה</string>
+    <string name="tab_discover">גילוי</string>
+    <string name="tab_boards">השראה</string>
+    <string name="tab_vault">פרטי</string>
+    <string name="coming_soon">בקרוב…</string>
+    <string name="permission_title">נשמח לגשת לתמונות שלך</string>
+    <string name="permission_body">התמונות נשארות במכשיר שלך בלבד, ואינן נשלחות לשום מקום.</string>
+    <string name="permission_button">אפשר גישה לתמונות</string>
+    <string name="gallery_empty">לא נמצאו תמונות במכשיר</string>
+    <string name="gallery_count">%1$d תמונות</string>
+</resources>
