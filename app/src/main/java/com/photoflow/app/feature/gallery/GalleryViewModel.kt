@@ -5,35 +5,45 @@ import androidx.lifecycle.viewModelScope
 import com.photoflow.app.feature.gallery.data.GalleryRepository
 import com.photoflow.app.feature.gallery.data.Photo
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class GalleryUiState(
     val isLoading: Boolean = false,
-    val photos: List<Photo> = emptyList()
+    val photos: List<Photo> = emptyList(),
+    val items: List<GridItem> = emptyList()
 )
+
+private data class GalleryData(val photos: List<Photo>, val items: List<GridItem>)
 
 @HiltViewModel
 class GalleryViewModel @Inject constructor(
     private val repository: GalleryRepository
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(GalleryUiState())
-    val state: StateFlow<GalleryUiState> = _state.asStateFlow()
+    private val loading = MutableStateFlow(false)
+
+    private val data = repository.photos
+        .map { GalleryData(it, buildGridItems(it)) }
+        .flowOn(Dispatchers.Default)
+
+    val state: StateFlow<GalleryUiState> = combine(data, loading) { d, isLoading ->
+        GalleryUiState(isLoading && d.photos.isEmpty(), d.photos, d.items)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GalleryUiState())
 
     fun refresh() {
         viewModelScope.launch {
-            if (_state.value.photos.isEmpty()) _state.update { it.copy(isLoading = true) }
-            val photos = repository.loadPhotos()
-            // מעדכנים את המסך רק אם משהו באמת השתנה, כדי לא לצייר מחדש סתם
-            _state.update { current ->
-                if (current.photos == photos) current.copy(isLoading = false)
-                else GalleryUiState(isLoading = false, photos = photos)
-            }
+            loading.value = true
+            repository.refresh()
+            loading.value = false
         }
     }
 }

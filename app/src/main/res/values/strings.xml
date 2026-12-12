@@ -6,7 +6,10 @@
     <string name="tab_discover">גילוי</string>
     <string name="tab_boards">השראה</string>
     <string name="tab_vault">פרטי</string>
-    <string name="coming_soon">בקרוב…</string>
+    <string name="coming_soon">בקרוב</string>
+    <string name="placeholder_note">הפיצ\'ר הזה בדרך, ונבנה בשלב הבא</string>
+    <string name="placeholder_boards_desc">אוספים של תמונות, צבעים וטקסטים לכל רעיון או פרויקט</string>
+    <string name="placeholder_vault_desc">אלבום פרטי ומוצפן, מוגן בנעילת המכשיר</string>
     <string name="permission_title">נשמח לגשת לתמונות שלך</string>
     <string name="permission_body">התמונות נשארות במכשיר שלך בלבד, ואינן נשלחות לשום מקום.</string>
     <string name="permission_button">אפשר גישה לתמונות</string>
@@ -25,5 +28,79 @@
     <string name="settings_corners">פינות מעוגלות</string>
     <string name="back">חזרה</string>
     <string name="close">סגירה</string>
+    <string name="edit">עריכה</string>
     <string name="viewer_counter">%1$d / %2$d</string>
+    <string name="slideshow_play">הפעלת מצגת</string>
+    <string name="slideshow_pause">עצירה</string>
+
+    <string name="create_title">יצירה</string>
+    <string name="create_editor">עורך תמונות</string>
+    <string name="create_editor_desc">חיתוך, סיבוב, התאמות ופילטרים</string>
+    <string name="create_collage">קולאז\'ים</string>
+    <string name="create_collage_desc">שילוב כמה תמונות בעיצוב אחד</string>
+    <string name="create_text">טקסט ומדבקות</string>
+    <string name="create_text_desc">מסגרות, כיתובים ומדבקות</string>
+    <string name="create_slideshow">מצגת</string>
+    <string name="create_slideshow_desc">הצגת התמונות שלך עם אנימציה</string>
+
+    <string name="picker_title">בחרו תמונה לעריכה</string>
+    <string name="editor_title">עריכת תמונה</string>
+    <string name="editor_save">שמירה כעותק</string>
+    <string name="editor_saved">נשמר כעותק חדש בתיקיית PhotoFlow</string>
+    <string name="editor_failed">השמירה נכשלה</string>
+    <string name="editor_tab_crop">חיתוך וסיבוב</string>
+    <string name="editor_tab_adjust">התאמות</string>
+    <string name="editor_tab_filters">פילטרים</string>
+    <string name="editor_reset">איפוס</string>
+    <string name="adj_brightness">בהירות</string>
+    <string name="adj_contrast">ניגודיות</string>
+    <string name="adj_saturation">צבעוניות</string>
+    <string name="adj_warmth">חום</string>
+
+    <string name="discover_surprise_title">תמונה מפתיעה</string>
+    <string name="discover_surprise_button">הפתיעו אותי</string>
+    <string name="discover_surprise_empty">אין עדיין תמונות להפתעה</string>
+    <string name="discover_subtitle">רעיונות, הפתעות וזיכרונות</string>
+    <string name="discover_challenge_title">אתגר היום</string>
+    <string name="challenge_shoot">צלמו עכשיו</string>
+    <string name="challenge_done">ביצעתי</string>
+    <string name="challenge_done_state">בוצע היום</string>
+    <string name="challenge_streak">רצף של %1$d ימים</string>
+    <string name="timetravel_title">מסע בזמן</string>
+    <string name="timetravel_desc">צפו בתמונות לפי שנים וחודשים</string>
+    <string name="timetravel_on_this_day">ביום הזה</string>
+    <string name="timetravel_empty">אין עדיין תמונות לפי תאריכים</string>
+
+    <string-array name="challenges">
+        <item>צלמו משהו בצבע ורוד</item>
+        <item>צלמו צל מעניין</item>
+        <item>צילום מקרוב של פרח או עלה</item>
+        <item>צלמו את השמיים עכשיו</item>
+        <item>צלמו תמונה סימטרית</item>
+        <item>צלמו השתקפות במים או בזכוכית</item>
+        <item>צלמו פרט קטן שבדרך כלל לא שמים אליו לב</item>
+        <item>צלמו משהו עגול</item>
+        <item>צלמו ארוחה צבעונית</item>
+        <item>צלמו מזווית נמוכה מאד</item>
+        <item>צלמו אור חם של שקיעה או של בוקר</item>
+        <item>צלמו משהו בצבע מנטה</item>
+        <item>צלמו חפץ ישן עם סיפור</item>
+        <item>צלמו קווים שמובילים את העין, כמו דרך או גדר</item>
+        <item>צלמו חפץ אחד ביום, כמו דיוקן</item>
+        <item>צלמו מרקם מעניין</item>
+        <item>צלמו משהו שמתחיל באות הראשונה בשמכם</item>
+        <item>צלמו תמונה שמתאימה לשחור לבן</item>
+        <item>צלמו משהו ששמח אתכם</item>
+        <item>צלמו מבט מלמעלה</item>
+        <item>צלמו משהו בצבע סגול</item>
+        <item>צלמו קומפוזיציה עם הרבה מרחב ריק</item>
+        <item>צלמו דלת או חלון יפים</item>
+        <item>צלמו ארבעה צבעים שונים באותה תמונה</item>
+        <item>צלמו משהו קטן מאד מקרוב</item>
+        <item>צלמו משהו בצבע כחול</item>
+        <item>צלמו מסגרת בתוך מסגרת</item>
+        <item>צלמו משהו שחוזר על עצמו, כמו דפוס</item>
+        <item>צלמו עץ או צמח מזווית מיוחדת</item>
+        <item>צלמו את הפינה האהובה עליכם בבית</item>
+    </string-array>
 </resources>
