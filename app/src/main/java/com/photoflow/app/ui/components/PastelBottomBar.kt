@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.photoflow.app.ui.navigation.MainTab
-import com.photoflow.app.ui.theme.PastelPurple
 
 @Composable
 fun PastelBottomBar(
@@ -35,7 +34,7 @@ fun PastelBottomBar(
 ) {
     Surface(
         modifier = modifier,
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = 12.dp,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
@@ -57,7 +56,7 @@ fun PastelBottomBar(
 @Composable
 private fun BarItem(tab: MainTab, isSelected: Boolean, onClick: () -> Unit) {
     val background by animateColorAsState(
-        targetValue = if (isSelected) PastelPurple.copy(alpha = 0.4f) else Color.Transparent,
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f) else Color.Transparent,
         label = "barItemBackground"
     )
     Row(

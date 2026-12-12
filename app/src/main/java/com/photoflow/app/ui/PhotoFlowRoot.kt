@@ -1,8 +1,8 @@
 package com.photoflow.app.ui
 
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -16,8 +16,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.photoflow.app.feature.gallery.GalleryScreen
 import com.photoflow.app.feature.placeholder.PlaceholderScreen
+import com.photoflow.app.feature.settings.SettingsScreen
 import com.photoflow.app.ui.components.PastelBottomBar
 import com.photoflow.app.ui.navigation.MainTab
+import com.photoflow.app.ui.navigation.SETTINGS_ROUTE
 
 @Composable
 fun PhotoFlowRoot() {
@@ -42,12 +44,17 @@ fun PhotoFlowRoot() {
             navController = navController,
             startDestination = MainTab.Gallery.route,
             modifier = Modifier.padding(padding),
-            enterTransition = { fadeIn(tween(250)) },
-            exitTransition = { fadeOut(tween(250)) },
-            popEnterTransition = { fadeIn(tween(250)) },
-            popExitTransition = { fadeOut(tween(250)) }
+            enterTransition = { fadeIn(tween(120)) },
+            exitTransition = { fadeOut(tween(120)) },
+            popEnterTransition = { fadeIn(tween(120)) },
+            popExitTransition = { fadeOut(tween(120)) }
         ) {
-            composable(MainTab.Gallery.route) { GalleryScreen() }
+            composable(MainTab.Gallery.route) {
+                GalleryScreen(onOpenSettings = { navController.navigate(SETTINGS_ROUTE) })
+            }
+            composable(SETTINGS_ROUTE) {
+                SettingsScreen(onBack = { navController.popBackStack() })
+            }
             MainTab.entries.filter { it != MainTab.Gallery }.forEach { tab ->
                 composable(tab.route) { PlaceholderScreen(tab) }
             }

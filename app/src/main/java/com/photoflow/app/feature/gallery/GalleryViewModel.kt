@@ -27,9 +27,13 @@ class GalleryViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
+            if (_state.value.photos.isEmpty()) _state.update { it.copy(isLoading = true) }
             val photos = repository.loadPhotos()
-            _state.value = GalleryUiState(isLoading = false, photos = photos)
+            // מעדכנים את המסך רק אם משהו באמת השתנה, כדי לא לצייר מחדש סתם
+            _state.update { current ->
+                if (current.photos == photos) current.copy(isLoading = false)
+                else GalleryUiState(isLoading = false, photos = photos)
+            }
         }
     }
 }

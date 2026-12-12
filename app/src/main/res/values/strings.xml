@@ -12,4 +12,18 @@
     <string name="permission_button">אפשר גישה לתמונות</string>
     <string name="gallery_empty">לא נמצאו תמונות במכשיר</string>
     <string name="gallery_count">%1$d תמונות</string>
+    <string name="settings_title">הגדרות</string>
+    <string name="settings_palette">צבעי האפליקציה</string>
+    <string name="settings_theme">מצב תצוגה</string>
+    <string name="theme_system">לפי המכשיר</string>
+    <string name="theme_light">בהיר</string>
+    <string name="theme_dark">כהה</string>
+    <string name="settings_grid">גודל תמונות בגלריה</string>
+    <string name="grid_small">קטן</string>
+    <string name="grid_medium">בינוני</string>
+    <string name="grid_large">גדול</string>
+    <string name="settings_corners">פינות מעוגלות</string>
+    <string name="back">חזרה</string>
+    <string name="close">סגירה</string>
+    <string name="viewer_counter">%1$d / %2$d</string>
 </resources>

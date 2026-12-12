@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- מצלמה -->
+    <path
+        android:fillColor="#FFF8E7"
+        android:pathData="M45,33h18l3,6h-24z" />
+    <path
+        android:fillColor="#FFF8E7"
+        android:pathData="M34,39h40a4,4 0 0 1 4,4v27a4,4 0 0 1 -4,4h-40a4,4 0 0 1 -4,-4v-27a4,4 0 0 1 4,-4z" />
+    <!-- עדשה -->
+    <path
+        android:fillColor="#CDB4F6"
+        android:pathData="M54,56.5m-12,0a12,12 0 1 0 24,0a12,12 0 1 0 -24,0" />
+    <path
+        android:fillColor="#BDE0FE"
+        android:pathData="M54,56.5m-7,0a7,7 0 1 0 14,0a7,7 0 1 0 -14,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51,53.5m-2,0a2,2 0 1 0 4,0a2,2 0 1 0 -4,0" />
+    <!-- פלאש -->
+    <path
+        android:fillColor="#F8C8DC"
+        android:pathData="M71,45m-2.5,0a2.5,2.5 0 1 0 5,0a2.5,2.5 0 1 0 -5,0" />
+</vector>

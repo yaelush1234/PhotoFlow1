@@ -14,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.photoflow.app.R
 import com.photoflow.app.ui.navigation.MainTab
-import com.photoflow.app.ui.theme.PastelPink
 
 /** מסך זמני עד שנבנה את התכונות של היעד. */
 @Composable
@@ -28,7 +27,7 @@ fun PlaceholderScreen(tab: MainTab) {
             imageVector = tab.icon,
             contentDescription = null,
             modifier = Modifier.size(72.dp),
-            tint = PastelPink
+            tint = MaterialTheme.colorScheme.secondary
         )
         Text(
             text = stringResource(tab.labelRes),
