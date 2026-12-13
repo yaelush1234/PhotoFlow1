@@ -33,6 +33,38 @@
     <string name="slideshow_play">הפעלת מצגת</string>
     <string name="slideshow_pause">עצירה</string>
 
+    <string name="cancel">ביטול</string>
+    <string name="share">שיתוף</string>
+    <string name="selected_count">נבחרו %1$d</string>
+
+    <string name="lock_action">נעילה</string>
+    <string name="lock_confirm_title">להעביר לאלבום הפרטי?</string>
+    <string name="lock_confirm_body">%1$d תמונות יוצפנו ויוסרו מהגלריה ומכל אפליקציה אחרת במכשיר. אפשר להחזיר אותן בכל עת מלשונית פרטי.</string>
+    <string name="lock_working">מצפין תמונות…</string>
+    <string name="lock_done">%1$d תמונות הועברו לאלבום הפרטי</string>
+    <string name="lock_partial">%1$d מתוך %2$d תמונות הועברו לאלבום הפרטי</string>
+    <string name="lock_original_kept">התמונות הוצפנו באלבום הפרטי, אבל המקור לא נמחק מהגלריה. אפשר למחוק אותו ידנית</string>
+    <string name="lock_failed">הנעילה נכשלה</string>
+
+    <string name="vault_locked_title">האלבום הפרטי נעול</string>
+    <string name="vault_locked_body">תמונות שנעלתם מוצפנות ומוסתרות מהגלריה ומכל אפליקציה אחרת. כדי לפתוח צריך לאמת שזה אתם.</string>
+    <string name="vault_unlock">פתיחה</string>
+    <string name="vault_auth_title">פתיחת האלבום הפרטי</string>
+    <string name="vault_auth_subtitle">אימות בטביעת אצבע, זיהוי פנים או קוד המכשיר</string>
+    <string name="vault_no_lock">כדי להשתמש באלבום הפרטי צריך להגדיר נעילת מסך במכשיר: קוד, סיסמה, קו או טביעת אצבע</string>
+    <string name="vault_count">%1$d תמונות מוגנות</string>
+    <string name="vault_lock_now">נעילה עכשיו</string>
+    <string name="vault_info">התמונות מוצפנות ושמורות רק בתוך האפליקציה. מחיקת האפליקציה או ניקוי הנתונים שלה ימחקו אותן, ולכן כדאי להחזיר אותן לגלריה לפני כן.</string>
+    <string name="vault_empty_title">אין עדיין תמונות מוגנות</string>
+    <string name="vault_empty_body">בגלריה לוחצים לחיצה ארוכה על תמונה ובוחרים נעילה</string>
+    <string name="vault_restore">שחזור</string>
+    <string name="vault_delete">מחיקה</string>
+    <string name="vault_restored">%1$d תמונות הוחזרו לגלריה</string>
+    <string name="vault_restore_failed">השחזור נכשל עבור %1$d תמונות</string>
+    <string name="vault_deleted">%1$d תמונות נמחקו לצמיתות</string>
+    <string name="vault_delete_title">למחוק לצמיתות?</string>
+    <string name="vault_delete_body">התמונות יימחקו מהאלבום הפרטי ולא ניתן יהיה לשחזר אותן.</string>
+
     <string name="create_title">יצירה</string>
     <string name="create_editor">עורך תמונות</string>
     <string name="create_editor_desc">חיתוך, סיבוב, התאמות ופילטרים</string>

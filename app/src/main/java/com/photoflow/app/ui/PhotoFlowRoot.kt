@@ -3,6 +3,7 @@ package com.photoflow.app.ui
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -11,12 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -32,6 +35,8 @@ import com.photoflow.app.feature.gallery.GalleryScreen
 import com.photoflow.app.feature.placeholder.PlaceholderScreen
 import com.photoflow.app.feature.settings.SettingsScreen
 import com.photoflow.app.feature.timetravel.TimeTravelScreen
+import com.photoflow.app.feature.vault.VaultScreen
+import com.photoflow.app.feature.vault.VaultViewModel
 import com.photoflow.app.ui.components.PastelBottomBar
 import com.photoflow.app.ui.navigation.EDITOR_ROUTE
 import com.photoflow.app.ui.navigation.MainTab
@@ -54,6 +59,12 @@ fun PhotoFlowRoot() {
         else -> MainTab.Gallery
     }
     val hideBar = route == EDITOR_ROUTE
+
+    // האלבום הפרטי ננעל מחדש ברגע שעוזבים את הלשונית שלו
+    val vaultGate: VaultViewModel = hiltViewModel()
+    LaunchedEffect(route) {
+        if (route != null && route != MainTab.Vault.route) vaultGate.lockNow()
+    }
 
     val cs = MaterialTheme.colorScheme
     val background = remember(cs.primaryContainer, cs.background, cs.secondary) {
@@ -82,9 +93,9 @@ fun PhotoFlowRoot() {
                 navController = navController,
                 startDestination = MainTab.Gallery.route,
                 modifier = Modifier.padding(padding),
-                enterTransition = { fadeIn(tween(120)) },
+                enterTransition = { fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.97f) },
                 exitTransition = { fadeOut(tween(120)) },
-                popEnterTransition = { fadeIn(tween(120)) },
+                popEnterTransition = { fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.97f) },
                 popExitTransition = { fadeOut(tween(120)) }
             ) {
                 composable(MainTab.Gallery.route) {
@@ -100,7 +111,7 @@ fun PhotoFlowRoot() {
                     DiscoverScreen(onOpenTimeTravel = { navController.navigate(TIMETRAVEL_ROUTE) })
                 }
                 composable(MainTab.Boards.route) { PlaceholderScreen(MainTab.Boards) }
-                composable(MainTab.Vault.route) { PlaceholderScreen(MainTab.Vault) }
+                composable(MainTab.Vault.route) { VaultScreen() }
 
                 composable(SETTINGS_ROUTE) {
                     SettingsScreen(onBack = { navController.popBackStack() })

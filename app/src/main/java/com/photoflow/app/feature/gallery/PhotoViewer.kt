@@ -1,6 +1,10 @@
 package com.photoflow.app.feature.gallery
 
+import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -13,22 +17,31 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,7 +72,7 @@ import kotlin.math.absoluteValue
 
 /**
  * צפייה בתמונה במסך מלא: החלקה בין תמונות, הגדלה בצביטה או בלחיצה כפולה,
- * מצגת אוטומטית, וקיצור דרך לעריכה.
+ * לחיצה אחת מסתירה ומציגה את הכפתורים, מצגת אוטומטית, ופעולות עריכה, שיתוף ונעילה.
  */
 @Composable
 fun PhotoViewer(
@@ -67,12 +80,15 @@ fun PhotoViewer(
     startIndex: Int,
     onDismiss: () -> Unit,
     autoPlay: Boolean = false,
-    onEdit: ((Photo) -> Unit)? = null
+    onEdit: ((Photo) -> Unit)? = null,
+    onLock: ((Photo) -> Unit)? = null
 ) {
     if (photos.isEmpty()) return
+    val context = LocalContext.current
     val pagerState = rememberPagerState(initialPage = startIndex.coerceIn(0, photos.lastIndex)) { photos.size }
     var zoomed by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(autoPlay) }
+    var chrome by remember { mutableStateOf(true) }
     val current = pagerState.currentPage.coerceIn(0, photos.lastIndex)
     val dateText = remember(current, photos) {
         DateFormat.getDateInstance(DateFormat.LONG, Locale("he", "IL"))
@@ -112,41 +128,82 @@ fun PhotoViewer(
                             scaleY = s
                         }
                 ) {
-                    ZoomableImage(photo = photos[page], onZoomChanged = { zoomed = it })
-                }
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent)))
-                    .padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onDismiss) {
-                    Icon(Icons.Rounded.Close, stringResource(R.string.close), tint = Color.White)
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(dateText, color = Color.White, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(R.string.viewer_counter, current + 1, photos.size),
-                        color = Color.White.copy(alpha = 0.7f),
-                        style = MaterialTheme.typography.bodySmall
+                    ZoomableImage(
+                        photo = photos[page],
+                        onZoomChanged = { zoomed = it },
+                        onTap = { chrome = !chrome }
                     )
                 }
-                if (photos.size > 1) {
-                    IconButton(onClick = { playing = !playing }) {
-                        Icon(
-                            imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = stringResource(
-                                if (playing) R.string.slideshow_pause else R.string.slideshow_play
-                            ),
-                            tint = Color.White
+            }
+
+            AnimatedVisibility(
+                visible = chrome,
+                enter = fadeIn(tween(150)),
+                exit = fadeOut(tween(150)),
+                modifier = Modifier.align(Alignment.TopCenter)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent)))
+                        .padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Rounded.Close, stringResource(R.string.close), tint = Color.White)
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(dateText, color = Color.White, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.viewer_counter, current + 1, photos.size),
+                            color = Color.White.copy(alpha = 0.7f),
+                            style = MaterialTheme.typography.bodySmall
                         )
                     }
+                    if (photos.size > 1) {
+                        IconButton(onClick = { playing = !playing }) {
+                            Icon(
+                                imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                contentDescription = stringResource(
+                                    if (playing) R.string.slideshow_pause else R.string.slideshow_play
+                                ),
+                                tint = Color.White
+                            )
+                        }
+                    }
                 }
-                if (onEdit != null) {
-                    IconButton(onClick = { onEdit(photos[current]) }) {
-                        Icon(Icons.Rounded.Edit, stringResource(R.string.edit), tint = Color.White)
+            }
+
+            if (onEdit != null || onLock != null) {
+                AnimatedVisibility(
+                    visible = chrome && !zoomed,
+                    enter = fadeIn(tween(150)),
+                    exit = fadeOut(tween(150)),
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(28.dp),
+                        color = Color.Black.copy(alpha = 0.55f),
+                        modifier = Modifier.padding(bottom = 28.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (onEdit != null) {
+                                ViewerAction(Icons.Rounded.Edit, stringResource(R.string.edit)) {
+                                    onEdit(photos[current])
+                                }
+                            }
+                            ViewerAction(Icons.Rounded.Share, stringResource(R.string.share)) {
+                                sharePhoto(context, photos[current])
+                            }
+                            if (onLock != null) {
+                                ViewerAction(Icons.Rounded.Lock, stringResource(R.string.lock_action)) {
+                                    onLock(photos[current])
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -155,14 +212,61 @@ fun PhotoViewer(
 }
 
 @Composable
-private fun ZoomableImage(photo: Photo, onZoomChanged: (Boolean) -> Unit) {
+private fun ViewerAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 8.dp)
+    ) {
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+        Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+private fun sharePhoto(context: android.content.Context, photo: Photo) {
+    try {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "image/*"
+            putExtra(Intent.EXTRA_STREAM, photo.uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(intent, null))
+    } catch (_: Exception) {
+    }
+}
+
+@Composable
+private fun ZoomableImage(photo: Photo, onZoomChanged: (Boolean) -> Unit, onTap: () -> Unit) {
     val context = LocalContext.current
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
-    var size by remember { mutableStateOf(IntSize.Zero) }
     val request = remember(photo.id) {
         ImageRequest.Builder(context).data(photo.uri).size(2048).build()
     }
+    ZoomableContent(onZoomChanged = onZoomChanged, onTap = onTap) { imageModifier ->
+        AsyncImage(
+            model = request,
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = imageModifier
+        )
+    }
+}
+
+/**
+ * מעטפת הגדלה והזזה (צביטה, לחיצה כפולה וגרירה). משמשת גם את הגלריה וגם את הכספת.
+ * התוכן מקבל Modifier מוכן שכבר כולל את ההגדלה וההזזה.
+ */
+@Composable
+fun ZoomableContent(
+    onZoomChanged: (Boolean) -> Unit,
+    onTap: () -> Unit = {},
+    content: @Composable (Modifier) -> Unit
+) {
+    var scale by remember { mutableFloatStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val currentOnTap by rememberUpdatedState(onTap)
 
     fun update(newScale: Float, newOffset: Offset) {
         val s = newScale.coerceIn(1f, 5f)
@@ -194,17 +298,17 @@ private fun ZoomableImage(photo: Photo, onZoomChanged: (Boolean) -> Unit) {
                 }
             }
             .pointerInput(Unit) {
-                detectTapGestures(onDoubleTap = {
-                    if (scale > 1f) update(1f, Offset.Zero) else update(2.5f, Offset.Zero)
-                })
+                detectTapGestures(
+                    onTap = { currentOnTap() },
+                    onDoubleTap = {
+                        if (scale > 1f) update(1f, Offset.Zero) else update(2.5f, Offset.Zero)
+                    }
+                )
             },
         contentAlignment = Alignment.Center
     ) {
-        AsyncImage(
-            model = request,
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
+        content(
+            Modifier
                 .fillMaxSize()
                 .graphicsLayer(
                     scaleX = scale,

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- רקע ההפעלה תואם לאפליקציה, כדי שלא יהבהב מסך לבן לפני שהממשק עולה -->
+    <style name="Theme.PhotoFlow" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_bg</item>
+    </style>
+</resources>

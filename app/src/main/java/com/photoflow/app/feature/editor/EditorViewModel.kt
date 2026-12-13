@@ -112,7 +112,7 @@ class EditorViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(saving = true) }
             val uri = ImageOps.export(context, p.uri, _state.value.recipe)
-            if (uri != null) repository.refresh()
+            if (uri != null) repository.refresh(force = true)
             _state.update { it.copy(saving = false) }
             _events.send(if (uri != null) EditorEvent.Saved else EditorEvent.Failed)
         }

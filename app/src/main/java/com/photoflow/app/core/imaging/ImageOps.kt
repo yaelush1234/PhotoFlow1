@@ -17,9 +17,12 @@ import android.provider.MediaStore
 import androidx.exifinterface.media.ExifInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -65,23 +68,55 @@ object ImageOps {
     }
 
     private fun exifMatrix(context: Context, uri: Uri): Matrix {
+        return try {
+            context.contentResolver.openInputStream(uri)?.use { exifMatrix(it) } ?: Matrix()
+        } catch (_: Exception) {
+            Matrix()
+        }
+    }
+
+    private fun exifMatrix(stream: InputStream): Matrix {
         val m = Matrix()
         try {
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                val exif = ExifInterface(stream)
-                when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
-                    ExifInterface.ORIENTATION_ROTATE_90 -> m.postRotate(90f)
-                    ExifInterface.ORIENTATION_ROTATE_180 -> m.postRotate(180f)
-                    ExifInterface.ORIENTATION_ROTATE_270 -> m.postRotate(270f)
-                    ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> m.postScale(-1f, 1f)
-                    ExifInterface.ORIENTATION_FLIP_VERTICAL -> m.postScale(1f, -1f)
-                    ExifInterface.ORIENTATION_TRANSPOSE -> { m.postRotate(90f); m.postScale(-1f, 1f) }
-                    ExifInterface.ORIENTATION_TRANSVERSE -> { m.postRotate(270f); m.postScale(-1f, 1f) }
-                }
+            val exif = ExifInterface(stream)
+            when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> m.postRotate(90f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> m.postRotate(180f)
+                ExifInterface.ORIENTATION_ROTATE_270 -> m.postRotate(270f)
+                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> m.postScale(-1f, 1f)
+                ExifInterface.ORIENTATION_FLIP_VERTICAL -> m.postScale(1f, -1f)
+                ExifInterface.ORIENTATION_TRANSPOSE -> { m.postRotate(90f); m.postScale(-1f, 1f) }
+                ExifInterface.ORIENTATION_TRANSVERSE -> { m.postRotate(270f); m.postScale(-1f, 1f) }
             }
         } catch (_: Exception) {
         }
         return m
+    }
+
+    /** קורא תמונה מתוך מערך בתים (למשל אחרי פענוח מהכספת), מוקטנת עד maxSide, עם תיקון כיוון. */
+    fun decodeBytes(bytes: ByteArray, maxSide: Int): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+        var sample = 1
+        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        var bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts) ?: return null
+
+        val m = exifMatrix(ByteArrayInputStream(bytes))
+        if (!m.isIdentity) {
+            val rotated = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+            if (rotated !== bmp) bmp.recycle()
+            bmp = rotated
+        }
+        return scaleToFit(bmp, maxSide)
+    }
+
+    fun toJpegBytes(bitmap: Bitmap, quality: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)
+        return out.toByteArray()
     }
 
     /** סיבוב, היפוך וחיתוך (במרכז) ליחס הנבחר. */
@@ -143,11 +178,36 @@ object ImageOps {
 
     private fun saveJpeg(context: Context, bitmap: Bitmap): Uri? {
         val name = "PhotoFlow_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".jpg"
+        return saveToGallery(context, name, "image/jpeg") { out ->
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)
+        }
+    }
+
+    /** שומר קובץ תמונה גולמי (בפורמט המקורי שלו) בתיקיית התמונות של המכשיר. משמש לשחזור מהכספת. */
+    suspend fun saveBytes(context: Context, bytes: ByteArray, mime: String): Uri? = withContext(Dispatchers.IO) {
+        val ext = when (mime) {
+            "image/png" -> "png"
+            "image/webp" -> "webp"
+            "image/heic" -> "heic"
+            "image/heif" -> "heif"
+            "image/gif" -> "gif"
+            else -> "jpg"
+        }
+        val name = "PhotoFlow_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + "." + ext
+        saveToGallery(context, name, mime) { out -> out.write(bytes); true }
+    }
+
+    private fun saveToGallery(
+        context: Context,
+        name: String,
+        mime: String,
+        write: (OutputStream) -> Boolean
+    ): Uri? {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = context.contentResolver
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, name)
-                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(MediaStore.Images.Media.MIME_TYPE, mime)
                 put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/PhotoFlow")
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }
@@ -156,8 +216,8 @@ object ImageOps {
                 values
             ) ?: return null
             try {
-                resolver.openOutputStream(uri)?.use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
-                    ?: throw IOException("no stream")
+                val ok = resolver.openOutputStream(uri)?.use { write(it) } ?: throw IOException("no stream")
+                if (!ok) throw IOException("write failed")
                 values.clear()
                 values.put(MediaStore.Images.Media.IS_PENDING, 0)
                 resolver.update(uri, values, null, null)
@@ -173,8 +233,9 @@ object ImageOps {
                     "PhotoFlow"
                 ).apply { mkdirs() }
                 val file = File(dir, name)
-                FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
-                MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("image/jpeg"), null)
+                val ok = FileOutputStream(file).use { write(it) }
+                if (!ok) return null
+                MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf(mime), null)
                 Uri.fromFile(file)
             } catch (e: Exception) {
                 null

@@ -14,8 +14,8 @@ android {
         applicationId = "com.photoflow.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     buildTypes {
@@ -68,4 +68,6 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.exifinterface)
+    implementation(libs.androidx.fragment)
+    implementation(libs.androidx.biometric)
 }
