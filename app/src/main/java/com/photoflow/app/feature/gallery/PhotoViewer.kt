@@ -1,6 +1,9 @@
 package com.photoflow.app.feature.gallery
 
 import android.content.Intent
+import android.widget.Toast
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -89,6 +92,9 @@ fun PhotoViewer(
     var zoomed by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(autoPlay) }
     var chrome by remember { mutableStateOf(true) }
+    val viewerPrefs = remember { context.getSharedPreferences("viewer", android.content.Context.MODE_PRIVATE) }
+    var transitionStyle by remember { mutableIntStateOf(viewerPrefs.getInt("style", 0)) }
+    val styleNames = listOf("עמעום", "זום", "היפוך תלת־ממדי", "סיבוב")
     val current = pagerState.currentPage.coerceIn(0, photos.lastIndex)
     val dateText = remember(current, photos) {
         DateFormat.getDateInstance(DateFormat.LONG, Locale("he", "IL"))
@@ -120,12 +126,34 @@ fun PhotoViewer(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            val offset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
-                                .absoluteValue.coerceIn(0f, 1f)
-                            alpha = 1f - 0.6f * offset
-                            val s = 1f - 0.08f * offset
-                            scaleX = s
-                            scaleY = s
+                            val signed = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                            val offset = signed.absoluteValue.coerceIn(0f, 1f)
+                            when (transitionStyle) {
+                                1 -> {
+                                    alpha = 1f - offset
+                                    val s = 1f - 0.35f * offset
+                                    scaleX = s
+                                    scaleY = s
+                                }
+                                2 -> {
+                                    cameraDistance = 14f * density
+                                    rotationY = signed.coerceIn(-1f, 1f) * -70f
+                                    alpha = 1f - 0.5f * offset
+                                }
+                                3 -> {
+                                    rotationZ = signed.coerceIn(-1f, 1f) * -14f
+                                    alpha = 1f - 0.7f * offset
+                                    val s = 1f - 0.15f * offset
+                                    scaleX = s
+                                    scaleY = s
+                                }
+                                else -> {
+                                    alpha = 1f - 0.6f * offset
+                                    val s = 1f - 0.08f * offset
+                                    scaleX = s
+                                    scaleY = s
+                                }
+                            }
                         }
                 ) {
                     ZoomableImage(
@@ -161,6 +189,13 @@ fun PhotoViewer(
                         )
                     }
                     if (photos.size > 1) {
+                        IconButton(onClick = {
+                            transitionStyle = (transitionStyle + 1) % styleNames.size
+                            viewerPrefs.edit().putInt("style", transitionStyle).apply()
+                            Toast.makeText(context, "אפקט מעבר: " + styleNames[transitionStyle], Toast.LENGTH_SHORT).show()
+                        }) {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = "סגנון מעבר", tint = Color.White)
+                        }
                         IconButton(onClick = { playing = !playing }) {
                             Icon(
                                 imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,

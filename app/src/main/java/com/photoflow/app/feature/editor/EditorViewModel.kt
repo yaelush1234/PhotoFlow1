@@ -5,7 +5,11 @@ import android.graphics.Bitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.photoflow.app.core.imaging.EditFont
 import com.photoflow.app.core.imaging.EditRecipe
+import com.photoflow.app.core.imaging.StickerOverlay
+import com.photoflow.app.core.imaging.TextOverlay
+import com.photoflow.app.feature.missions.data.MissionRepository
 import com.photoflow.app.core.imaging.ImageOps
 import com.photoflow.app.feature.gallery.data.GalleryRepository
 import com.photoflow.app.feature.gallery.data.Photo
@@ -29,7 +33,8 @@ data class EditorUiState(
     val preview: Bitmap? = null,
     val thumb: Bitmap? = null,
     val recipe: EditRecipe = EditRecipe(),
-    val saving: Boolean = false
+    val saving: Boolean = false,
+    val selected: Long? = null
 )
 
 sealed interface EditorEvent {
@@ -41,6 +46,7 @@ sealed interface EditorEvent {
 class EditorViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: GalleryRepository,
+    private val stats: MissionRepository,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -93,7 +99,68 @@ class EditorViewModel @Inject constructor(
         if (new.geometryDiffersFrom(old)) regeneratePreview(new)
     }
 
-    fun reset() = update { EditRecipe() }
+    fun reset() {
+        update { EditRecipe() }
+        select(null)
+    }
+
+    private var nextId = 1L
+
+    fun select(id: Long?) { _state.update { if (it.selected == id) it else it.copy(selected = id) } }
+
+    fun addText(text: String, color: Int, font: EditFont) {
+        if (text.isBlank()) return
+        val id = nextId++
+        update { it.copy(texts = it.texts + TextOverlay(id, text.trim(), color = color, font = font)) }
+        select(id)
+    }
+
+    fun addSticker(emoji: String) {
+        val id = nextId++
+        update { it.copy(stickers = it.stickers + StickerOverlay(id, emoji)) }
+        select(id)
+    }
+
+    fun transformText(id: Long, dx: Float, dy: Float, zoom: Float) = update { r ->
+        r.copy(texts = r.texts.map {
+            if (it.id == id) it.copy(
+                x = (it.x + dx).coerceIn(0f, 1f),
+                y = (it.y + dy).coerceIn(0f, 1f),
+                size = (it.size * zoom).coerceIn(0.02f, 0.3f)
+            ) else it
+        })
+    }
+
+    fun transformSticker(id: Long, dx: Float, dy: Float, zoom: Float, rotation: Float) = update { r ->
+        r.copy(stickers = r.stickers.map {
+            if (it.id == id) it.copy(
+                x = (it.x + dx).coerceIn(0f, 1f),
+                y = (it.y + dy).coerceIn(0f, 1f),
+                scale = (it.scale * zoom).coerceIn(0.3f, 5f),
+                rotation = it.rotation + rotation
+            ) else it
+        })
+    }
+
+    /** משנה את הטקסט הנבחר (אם יש). */
+    fun styleSelectedText(color: Int? = null, font: EditFont? = null, size: Float? = null) {
+        val id = _state.value.selected ?: return
+        update { r ->
+            r.copy(texts = r.texts.map {
+                if (it.id == id) it.copy(
+                    color = color ?: it.color,
+                    font = font ?: it.font,
+                    size = size ?: it.size
+                ) else it
+            })
+        }
+    }
+
+    fun deleteSelected() {
+        val id = _state.value.selected ?: return
+        update { r -> r.copy(texts = r.texts.filter { it.id != id }, stickers = r.stickers.filter { it.id != id }) }
+        select(null)
+    }
 
     private fun regeneratePreview(recipe: EditRecipe) {
         previewJob?.cancel()
@@ -112,7 +179,10 @@ class EditorViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(saving = true) }
             val uri = ImageOps.export(context, p.uri, _state.value.recipe)
-            if (uri != null) repository.refresh(force = true)
+            if (uri != null) {
+                repository.refresh(force = true)
+                stats.incEdited()
+            }
             _state.update { it.copy(saving = false) }
             _events.send(if (uri != null) EditorEvent.Saved else EditorEvent.Failed)
         }

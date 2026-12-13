@@ -69,6 +69,7 @@ import com.photoflow.app.ui.theme.InkDark
 @Composable
 fun DiscoverScreen(
     onOpenTimeTravel: () -> Unit,
+    onOpenMissions: () -> Unit,
     viewModel: DiscoverViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -100,6 +101,7 @@ fun DiscoverScreen(
                         onDone = viewModel::markChallengeDone
                     )
                 }
+                item { MissionsCard(onClick = onOpenMissions) }
                 item { TimeTravelCard(onClick = onOpenTimeTravel) }
             }
         }
@@ -295,6 +297,46 @@ private fun TimeTravelCard(onClick: () -> Unit) {
                 )
                 Text(
                     stringResource(R.string.timetravel_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                )
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+        }
+    }
+}
+
+@Composable
+private fun MissionsCard(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 6.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(accentBrush()),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = InkDark)
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "משימות, הישגים וסטטיסטיקות",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "מאגר משימות צילום, ניקוד, רצף ימים וגלריית משימות",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )

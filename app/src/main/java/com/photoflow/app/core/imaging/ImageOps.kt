@@ -166,14 +166,26 @@ object ImageOps {
             if (geo !== decoded) decoded.recycle()
             val colored = applyColor(geo, recipe.colorMatrix())
             if (colored !== geo) geo.recycle()
-            val uri = saveJpeg(context, colored)
-            colored.recycle()
+            var finalBmp = colored
+            if (recipe.hasOverlays()) {
+                val mutable = if (colored.isMutable) colored else colored.copy(Bitmap.Config.ARGB_8888, true)
+                if (mutable !== colored) colored.recycle()
+                OverlayRenderer.draw(Canvas(mutable), mutable.width, mutable.height, recipe)
+                finalBmp = mutable
+            }
+            val uri = saveJpeg(context, finalBmp)
+            finalBmp.recycle()
             uri
         } catch (e: Exception) {
             null
         } catch (e: OutOfMemoryError) {
             null
         }
+    }
+
+    /** שומר מפת סיביות מוכנה (למשל קולאז') כקובץ חדש בגלריה. */
+    suspend fun saveBitmap(context: Context, bitmap: Bitmap): Uri? = withContext(Dispatchers.IO) {
+        try { saveJpeg(context, bitmap) } catch (e: Exception) { null }
     }
 
     private fun saveJpeg(context: Context, bitmap: Bitmap): Uri? {

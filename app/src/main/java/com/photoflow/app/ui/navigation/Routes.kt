@@ -6,3 +6,5 @@ const val PICKER_ROUTE = "picker"
 const val EDITOR_ROUTE = "editor/{photoId}"
 
 fun editorRoute(photoId: Long) = "editor/$photoId"
+const val MISSIONS_ROUTE = "missions"
+const val COLLAGE_ROUTE = "collage"

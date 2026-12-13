@@ -27,7 +27,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.photoflow.app.feature.collage.CollageScreen
 import com.photoflow.app.feature.create.CreateScreen
+import com.photoflow.app.feature.missions.MissionsScreen
 import com.photoflow.app.feature.discover.DiscoverScreen
 import com.photoflow.app.feature.editor.EditorScreen
 import com.photoflow.app.feature.editor.PhotoPickerScreen
@@ -38,7 +40,9 @@ import com.photoflow.app.feature.timetravel.TimeTravelScreen
 import com.photoflow.app.feature.vault.VaultScreen
 import com.photoflow.app.feature.vault.VaultViewModel
 import com.photoflow.app.ui.components.PastelBottomBar
+import com.photoflow.app.ui.navigation.COLLAGE_ROUTE
 import com.photoflow.app.ui.navigation.EDITOR_ROUTE
+import com.photoflow.app.ui.navigation.MISSIONS_ROUTE
 import com.photoflow.app.ui.navigation.MainTab
 import com.photoflow.app.ui.navigation.PICKER_ROUTE
 import com.photoflow.app.ui.navigation.SETTINGS_ROUTE
@@ -54,8 +58,8 @@ fun PhotoFlowRoot() {
     val selected = when {
         route == null -> MainTab.Gallery
         MainTab.entries.any { it.route == route } -> MainTab.entries.first { it.route == route }
-        route == PICKER_ROUTE || route == EDITOR_ROUTE -> MainTab.Create
-        route == TIMETRAVEL_ROUTE -> MainTab.Discover
+        route == PICKER_ROUTE || route == EDITOR_ROUTE || route == COLLAGE_ROUTE -> MainTab.Create
+        route == TIMETRAVEL_ROUTE || route == MISSIONS_ROUTE -> MainTab.Discover
         else -> MainTab.Gallery
     }
     val hideBar = route == EDITOR_ROUTE
@@ -105,14 +109,26 @@ fun PhotoFlowRoot() {
                     )
                 }
                 composable(MainTab.Create.route) {
-                    CreateScreen(onOpenEditor = { navController.navigate(PICKER_ROUTE) })
+                    CreateScreen(
+                        onOpenEditor = { navController.navigate(PICKER_ROUTE) },
+                        onOpenCollage = { navController.navigate(COLLAGE_ROUTE) }
+                    )
                 }
                 composable(MainTab.Discover.route) {
-                    DiscoverScreen(onOpenTimeTravel = { navController.navigate(TIMETRAVEL_ROUTE) })
+                    DiscoverScreen(
+                        onOpenTimeTravel = { navController.navigate(TIMETRAVEL_ROUTE) },
+                        onOpenMissions = { navController.navigate(MISSIONS_ROUTE) }
+                    )
                 }
                 composable(MainTab.Boards.route) { PlaceholderScreen(MainTab.Boards) }
                 composable(MainTab.Vault.route) { VaultScreen() }
 
+                composable(MISSIONS_ROUTE) {
+                    MissionsScreen(onBack = { navController.popBackStack() })
+                }
+                composable(COLLAGE_ROUTE) {
+                    CollageScreen(onBack = { navController.popBackStack() })
+                }
                 composable(SETTINGS_ROUTE) {
                     SettingsScreen(onBack = { navController.popBackStack() })
                 }

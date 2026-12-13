@@ -50,6 +50,7 @@ import com.photoflow.app.ui.theme.InkDark
 @Composable
 fun CreateScreen(
     onOpenEditor: () -> Unit,
+    onOpenCollage: () -> Unit,
     viewModel: CreateViewModel = hiltViewModel()
 ) {
     val photos by viewModel.photos.collectAsStateWithLifecycle()
@@ -88,8 +89,8 @@ fun CreateScreen(
                         icon = Icons.Rounded.Collections,
                         title = stringResource(R.string.create_collage),
                         description = stringResource(R.string.create_collage_desc),
-                        enabled = false,
-                        onClick = {}
+                        enabled = true,
+                        onClick = onOpenCollage
                     )
                 }
                 item {
@@ -97,8 +98,8 @@ fun CreateScreen(
                         icon = Icons.Rounded.TextFields,
                         title = stringResource(R.string.create_text),
                         description = stringResource(R.string.create_text_desc),
-                        enabled = false,
-                        onClick = {}
+                        enabled = true,
+                        onClick = onOpenEditor
                     )
                 }
             }

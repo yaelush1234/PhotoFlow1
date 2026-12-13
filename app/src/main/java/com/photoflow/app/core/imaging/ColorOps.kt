@@ -38,6 +38,13 @@ object ColorOps {
         0f, 0f, 0f, 1f, 0f
     )
 
+    fun tint(r: Float, g: Float, b: Float, offset: Float = 0f): FloatArray = floatArrayOf(
+        r, 0f, 0f, 0f, offset,
+        0f, g, 0f, 0f, offset,
+        0f, 0f, b, 0f, offset,
+        0f, 0f, 0f, 1f, 0f
+    )
+
     val sepia: FloatArray = floatArrayOf(
         .393f, .769f, .189f, 0f, 0f,
         .349f, .686f, .168f, 0f, 0f,

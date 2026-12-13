@@ -41,7 +41,7 @@ fun GradientPill(
             .clip(CircleShape)
             .background(accentBrush())
             .alpha(if (enabled) 1f else 0.5f)
-            .clickable(enabled = enabled, onClick = onClick)
+            .bounceClick(enabled, onClick)
             .padding(horizontal = 18.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -63,7 +63,7 @@ fun SoftPill(
         modifier = modifier
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick)
+            .bounceClick(true, onClick)
             .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
